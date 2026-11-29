@@ -83,6 +83,7 @@ const EN={'Od\u015bwie\u017canie':'Refreshing','Ostatni odczyt':'Last reading',
   'Filtr':'Filter','Reset licznika filtra':'Reset filter reminder counter',
   '% normy':'% of norm','Próg Nano':'Nano threshold','Brak progu odniesienia':'No reference threshold',
 };
+const EN_PATTERN=new RegExp(Object.keys(EN).sort((a,b)=>b.length-a.length).map(key=>key.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 const DISPLAY = [
   ['header','Nagłówek','Header','header'],['connection','Stan połączenia','Connection status','#connection'],
   ['diagram','Schemat i temperatury','Diagram and temperatures','.machine'],['fans','Wentylatory','Fans','.fan'],
@@ -176,11 +177,16 @@ export class Aero4Card extends HTMLElement {
     if(config.entities!==undefined && (!config.entities || typeof config.entities!=='object' || Array.isArray(config.entities))) throw Error('entities musi być mapą');
     validateVisibility(config.visibility);
     this._cancelChoices();
-    this._confirmed={};this._config={...config,entities:{...config.entities},visibility:{...config.visibility}};
+    this._confirmed={};this._resolution=null;this._lastRenderSignature=null;this._config={...config,entities:{...config.entities},visibility:{...config.visibility}};
     if(config.demo) this._demo={...DEMO};
     this._build();this._update();
   }
-  set hass(value){this._hass=value;this._resolveEntities();this._update();}
+  set hass(value){
+    this._hass=value;
+    if(!this._config)return;
+    this._resolveEntities();
+    if(this._renderSignature()!==this._lastRenderSignature)this._update();
+  }
   getCardSize(){return Math.max(1,Math.ceil((this.shadowRoot.querySelector('ha-card')?.offsetHeight||350)/50));}
   getGridOptions(){return {columns:12,rows:'auto',min_columns:6,min_rows:1};}
   static getStubConfig(){return {type:'custom:aero4-card'};}
@@ -201,12 +207,10 @@ export class Aero4Card extends HTMLElement {
   get _language(){return String(this._hass?.locale?.language??this._hass?.language??'en').toLowerCase().startsWith('pl')?'pl':'en';}
   _translate(value){
     if(this._language==='pl')return String(value);
-    let result=String(value);for(const key of Object.keys(EN).sort((a,b)=>b.length-a.length))result=result.replaceAll(key,EN[key]);
-    return result;
+    return String(value).replace(EN_PATTERN,key=>EN[key]);
   }
   _resolveEntities(){
     if(!this._config) return;
-    this._resolved={...this._config.entities};
     const cache=this._config.demo?null:registryCache(this._hass);
     if(cache!==this._registryCache){
       this._registryCache?.listeners.delete(this._registryListener);
@@ -216,6 +220,11 @@ export class Aero4Card extends HTMLElement {
     if(cache){if(this.isConnected)cache.listeners.add(this._registryListener);loadRegistry(cache);}
     const entries=cache?.entries??[];
     const device=this._config.device;
+    const explicit=JSON.stringify(this._config.entities);
+    const previous=this._resolution;
+    if(previous&&previous.cache===cache&&previous.revision===cache?.revision&&previous.entries===cache?.entries&&previous.device===device&&previous.explicit===explicit)return;
+    this._resolution={cache,revision:cache?.revision,entries:cache?.entries,device,explicit};
+    this._resolved={...this._config.entities};
     const candidates=device ? entries.filter(e=>e.device_id===device) : entries;
     const devices=new Set(candidates.map(e=>e.device_id));
     if(devices.size!==1) return;
@@ -229,6 +238,15 @@ export class Aero4Card extends HTMLElement {
     }
   }
   _state(key){return this._config?.demo ? this._demo[key]??'unknown' : this._hass?.states?.[(this._resolved??this._config?.entities??{})[key]]?.state??'unknown';}
+  _renderSignature(){
+    const states=this._hass?.states??{},resolved=this._resolved??{};
+    const values=KEYS.map(key=>{
+      const id=resolved[key],entity=states[id],attributes=entity?.attributes??{};
+      return [id,entity?.state,attributes.unit_of_measurement,attributes.pending,attributes.boost_deadline,
+        attributes.control_queue];
+    });
+    return JSON.stringify([this._language,this._config.demo,this._config.title,!!(this._hass?.callWS||this._hass?.callService),values]);
+  }
   _updateBoostCountdown(){
     const el=this.shadowRoot.getElementById('boost-countdown');if(!el)return;
     const id=(this._resolved??this._config?.entities??{}).boost_control;
@@ -495,6 +513,7 @@ export class Aero4Card extends HTMLElement {
     const progress=this._number('parameter_scan_progress');
     this._text('footer-status',this._config.demo?'Symulacja · bez połączenia z centralą':online&&progress!==null&&progress<100?`Odczyt nastaw · ${progress}%`:online?'Dane AERO 4 · szczegóły po kliknięciu':'Oczekiwanie na aktualne dane');
     this._applyVisibility();
+    this._lastRenderSignature=this._renderSignature();
   }
 }
 export class Aero4CardEditor extends HTMLElement {

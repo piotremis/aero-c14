@@ -91,6 +91,7 @@ def decode(frame: Frame, *, raw_only: bool = False) -> dict:
         put("fan_a_percent", _percent(f[25]), (25,))
         put("fan_b_percent", _percent(f[26]), (26,))
         put("boost_active", bool(f[27] & 8), (27,), mask=8)
+        put("defrost_active", bool(f[27] & 0x20), (27,), mask=0x20)
         put("bypass_reported_open", bool(f[28] & 0x20), (28,), mask=0x20)
         put("gwc_reported_active", bool(f[28] & 0x04), (28,), mask=0x04)
         
@@ -175,7 +176,7 @@ STATE_FIELDS = AIR_QUALITY_FIELDS + (
     "room_humidity_precise",
     "room_temperature", "room_temperature_setpoint", "outdoor_temperature", "supply_temperature",
     "exhaust_temperature", "extract_temperature",
-    "ventilation_reported_level", "ventilation_requested", "ventilation_mode_requested", "boost_requested", "boost_active",
+    "ventilation_reported_level", "ventilation_requested", "ventilation_mode_requested", "boost_requested", "boost_active", "defrost_active",
     "bypass_requested", "bypass_reported_open", "fan_a_percent", "fan_b_percent",
     "bypass_readback", "ventilation_mode_readback", "boost_readback",
     "filter_maintenance_due",

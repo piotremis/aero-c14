@@ -20,11 +20,12 @@
 
 Lokalna integracja rekuperatora **AERO 4** z panelem **Nano Color 2**. Umożliwia odczyt parametrów, sterowanie wentylacją i zarządzanie harmonogramem bez korzystania z chmury iNext.
 
-**Wersja: 1.0.4** · **Języki: polski i angielski** · **Licencja: MIT**
+**Wersja: 1.0.5** · **Języki: polski i angielski** · **Licencja: MIT**
 
 ## Podgląd kart
 
 Dwie karty panelu są dołączone do integracji: sterowanie rekuperatorem oraz edytor harmonogramu Nano. Obie automatycznie dopasowują się do jasnego, ciemnego i własnego motywu Home Assistant, korzystając z jego tła, tekstu, akcentu, obramowania, zaokrąglenia i cienia.
+
 
 <table>
   <tr>

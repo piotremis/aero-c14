@@ -1137,6 +1137,9 @@
       "boost_active": {
         "name": "Raportowane wietrzenie"
       },
+      "defrost_active": {
+        "name": "Rozmrażanie"
+      },
       "bypass_reported_open": {
         "name": "Raportowane otwarcie bypassu"
       },

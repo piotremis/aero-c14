@@ -1137,6 +1137,9 @@
       "boost_active": {
         "name": "Boost reported"
       },
+      "defrost_active": {
+        "name": "Defrost active"
+      },
       "bypass_reported_open": {
         "name": "Bypass reported open"
       },

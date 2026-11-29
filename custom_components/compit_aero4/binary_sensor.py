@@ -8,7 +8,7 @@ BINARY_SENSORS = (
     BinarySensorEntityDescription(key='filter_maintenance_due',translation_key='filter_maintenance_due',
         device_class=BinarySensorDeviceClass.PROBLEM),
     *(BinarySensorEntityDescription(key=key, translation_key=key)
-      for key in ('boost_requested', 'boost_active')),
+      for key in ('boost_requested', 'boost_active', 'defrost_active')),
     BinarySensorEntityDescription(key='bypass_reported_open', translation_key='bypass_reported_open',
         device_class=BinarySensorDeviceClass.OPENING),
     BinarySensorEntityDescription(key='boost_readback', translation_key='boost_readback',
