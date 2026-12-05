@@ -94,10 +94,11 @@ const DISPLAY = [
   ['bypass','Bypass','Bypass','#bypass-control'],['gwc','GWC','Ground exchanger','#gwc-control'],
   ['boost','Wietrzenie','Boost','.boostbox'],['footer','Stopka','Footer','footer'],
 ];
-function validateVisibility(value){
+function validateElements(value){
   if(value===undefined)return;
-  if(!value||typeof value!=='object'||Array.isArray(value)||Object.values(value).some(v=>typeof v!=='boolean'))throw Error('visibility musi być mapą wartości true/false');
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.values(value).some(v=>typeof v!=='boolean'))throw Error('aero4_elements musi być mapą wartości true/false');
 }
+function legacyElements(config){return config.visibility&&!Array.isArray(config.visibility)?config.visibility:undefined;}
 const css = `
 :host{display:block;font-family:var(--paper-font-body1_-_font-family,system-ui,sans-serif);--ink:var(--primary-text-color,#e9f1f8);--muted:var(--secondary-text-color,#9aaec0);--line:var(--divider-color,#ffffff14);--accent:#39bdd3;--surface:color-mix(in srgb,var(--ink) 4%,var(--ha-card-background,var(--card-background-color,#111e2a)))}*{box-sizing:border-box}[hidden]{display:none!important}
 ha-card{display:block;overflow:hidden;background:var(--ha-card-background,var(--card-background-color,#111e2a));border:1px solid var(--line);border-radius:20px;color:var(--ink);box-shadow:0 8px 28px #0000000c}
@@ -175,9 +176,10 @@ export class Aero4Card extends HTMLElement {
   setConfig(config){
     if(!config || (config.demo!==undefined && typeof config.demo!=='boolean')) throw Error('demo musi być true/false');
     if(config.entities!==undefined && (!config.entities || typeof config.entities!=='object' || Array.isArray(config.entities))) throw Error('entities musi być mapą');
-    validateVisibility(config.visibility);
+    validateElements(config.aero4_elements);
+    validateElements(legacyElements(config));
     this._cancelChoices();
-    this._confirmed={};this._resolution=null;this._lastRenderSignature=null;this._config={...config,entities:{...config.entities},visibility:{...config.visibility}};
+    this._confirmed={};this._resolution=null;this._lastRenderSignature=null;this._config={...config,entities:{...config.entities},aero4_elements:{...(config.aero4_elements??legacyElements(config))}};
     if(config.demo) this._demo={...DEMO};
     this._build();this._update();
   }
@@ -192,7 +194,7 @@ export class Aero4Card extends HTMLElement {
   static getStubConfig(){return {type:'custom:aero4-card'};}
   static getConfigElement(){return document.createElement('aero4-card-editor');}
   _applyVisibility(){
-    const visible=key=>this._config.visibility?.[key]!==false;
+    const visible=key=>this._config.aero4_elements?.[key]!==false;
     for(const [key,,,selector] of DISPLAY){
       for(let el of this.shadowRoot.querySelectorAll(selector)){
         if(['mode','gear','fireplace','bypass','gwc'].includes(key))el=el.closest('.line');
@@ -518,18 +520,24 @@ export class Aero4Card extends HTMLElement {
 }
 export class Aero4CardEditor extends HTMLElement {
   constructor(){super();this.attachShadow({mode:'open'});}
-  setConfig(config){validateVisibility(config.visibility);this._config={...config,visibility:{...config.visibility}};this._render();}
+  setConfig(config){
+    validateElements(config.aero4_elements);validateElements(legacyElements(config));
+    const legacy=legacyElements(config);
+    this._config={...config,aero4_elements:{...(config.aero4_elements??legacy)}};
+    if(legacy)delete this._config.visibility;
+    this._render();
+  }
   set hass(value){const before=this._pl;this._hass=value;if(before!==this._pl)this._render();}
   get _pl(){return String(this._hass?.locale?.language??this._hass?.language??'en').toLowerCase().startsWith('pl');}
-  _emit(){this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config,visibility:{...this._config.visibility}}},bubbles:true,composed:true}));}
+  _emit(){this.dispatchEvent(new CustomEvent('config-changed',{detail:{config:{...this._config,aero4_elements:{...this._config.aero4_elements}}},bubbles:true,composed:true}));}
   _render(){
     if(!this._config)return;
     this.shadowRoot.innerHTML=`<style>:host{display:block;color:var(--primary-text-color);font:inherit}label{display:flex;gap:12px;align-items:center;padding:10px 0;cursor:pointer}input[type=checkbox]{width:20px;height:20px;accent-color:var(--primary-color)}.title{display:grid}input[type=text]{font:inherit;padding:10px;color:inherit;background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:6px}fieldset{border:0;padding:0;margin:16px 0}legend{font-weight:600}p{color:var(--secondary-text-color);font-size:13px}</style><label class="title">${this._pl?'Tytuł':'Title'}<input id="title" type="text"></label><fieldset><legend>${this._pl?'Elementy widoczne na karcie':'Elements shown on the card'}</legend>${DISPLAY.map(([key,pl,en])=>`<label><input type="checkbox" data-key="${key}">${this._pl?pl:en}</label>`).join('')}</fieldset><p>${this._pl?'Czujniki jakości powietrza pojawiają się tylko wtedy, gdy mają dostępne dane. Wygląd jest automatycznie dopasowany do motywu Home Assistant.':'Air quality sensors appear only when data is available. Appearance automatically follows the Home Assistant theme.'}</p>`;
     const title=this.shadowRoot.getElementById('title');title.value=this._config.title??'';
     title.oninput=()=>{this._config={...this._config,title:title.value};this._emit();};
     for(const input of this.shadowRoot.querySelectorAll('[data-key]')){
-      input.checked=this._config.visibility[input.dataset.key]!==false;
-      input.onchange=()=>{this._config={...this._config,visibility:{...this._config.visibility,[input.dataset.key]:input.checked}};this._emit();};
+      input.checked=this._config.aero4_elements[input.dataset.key]!==false;
+      input.onchange=()=>{this._config={...this._config,aero4_elements:{...this._config.aero4_elements,[input.dataset.key]:input.checked}};this._emit();};
     }
   }
 }

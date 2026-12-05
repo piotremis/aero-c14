@@ -20,7 +20,7 @@
 
 Lokalna integracja rekuperatora **AERO 4** z panelem **Nano Color 2**. Umożliwia odczyt parametrów, sterowanie wentylacją i zarządzanie harmonogramem bez korzystania z chmury iNext.
 
-**Wersja: 1.0.5** · **Języki: polski i angielski** · **Licencja: MIT**
+**Wersja: 1.0.6** · **Języki: polski i angielski** · **Licencja: MIT**
 
 ## Podgląd kart
 
@@ -185,14 +185,16 @@ Te same ustawienia można zapisać w YAML, np.:
 ```yaml
 type: custom:aero4-card
 title: Rekuperator
-visibility:
+aero4_elements:
   fireplace: false
   gwc: false
   air_pm10_percent: false
   footer: false
 ```
 
-Klucze `visibility`: `header`, `connection`, `diagram`, `fans`, `filter`, `air_co2`, `air_pm25_percent`, `air_pm10_percent`, `power`, `mode`, `gear`, `fireplace`, `bypass`, `gwc`, `boost`, `footer`. Pominięty klucz oznacza widoczny element.
+Klucze `aero4_elements`: `header`, `connection`, `diagram`, `fans`, `filter`, `air_co2`, `air_pm25_percent`, `air_pm10_percent`, `power`, `mode`, `gear`, `fireplace`, `bypass`, `gwc`, `boost`, `footer`. Pominięty klucz oznacza widoczny element.
+
+**Migracja z 1.0.2–1.0.5:** w YAML każdej głównej karty zmień samą nazwę `visibility:` na `aero4_elements:` i zachowaj jej dotychczasowe wartości. Stary klucz koliduje z warunkami widoczności całej karty w Home Assistant i może ukryć ją poza edytorem. Edytor karty przenosi stare ustawienia przy następnej zmianie tytułu lub checkboxu; samo uaktualnienie integracji nie zmienia zapisanej konfiguracji dashboardu. Warunki widoczności HA można nadal zapisać osobno jako listę pod `visibility:`.
 
 - **Wentylacja** — włączenie i wyłączenie urządzenia.
 - **Tryb pracy** — Harmonogram, Ręcznie, Urlop i Poza domem.
