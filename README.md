@@ -20,7 +20,7 @@
 
 Lokalna integracja rekuperatora **AERO 4** z panelem **Nano Color 2**. Umożliwia odczyt parametrów, sterowanie wentylacją i zarządzanie harmonogramem bez korzystania z chmury iNext.
 
-**Wersja: 1.0.6** · **Języki: polski i angielski** · **Licencja: MIT**
+**Wersja: 1.0.7** · **Języki: polski i angielski** · **Licencja: MIT**
 
 ## Podgląd kart
 
