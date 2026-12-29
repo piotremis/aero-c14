@@ -12,7 +12,8 @@ from .c14.commands import CommandError
 from .c14.receiver import Receiver
 from .c14.recording import RawCapture
 from .c14.transport import SerialConfig
-from .const import DOMAIN, CONF_STALE_AFTER
+from .const import DOMAIN, CONF_STALE_AFTER, CONF_REPORT_LAYOUT
+from .c14.decode import REPORT_LAYOUT_AERO4
 from .settings import transport_config
 from .boost_timer import BoostTimer
 from .c14.control_queue import ControlQueue
@@ -27,7 +28,8 @@ class Aero4Coordinator(DataUpdateCoordinator):
         self.receiver = Receiver(transport_config(entry.data), stale_after=entry.data[CONF_STALE_AFTER],
                                  on_update=self._receive,local_polling=entry.data.get('local_polling',False),
                                  gateway_detection=not entry.data.get('disable_gateway_detection', False),
-                                 extended_parameters=entry.data.get('extended_parameters',False),solicit_status=True,direct_boost=True,direct_ventilation=True,direct_user_controls=True)
+                                 extended_parameters=entry.data.get('extended_parameters',False),solicit_status=True,direct_boost=True,direct_ventilation=True,direct_user_controls=True,
+                                 report_layout=entry.data.get(CONF_REPORT_LAYOUT, REPORT_LAYOUT_AERO4))
         self.boost_timer = BoostTimer(self.receiver, Store(hass, 1, f'{DOMAIN}.boost_{entry.entry_id}'))
         self.receiver.boost_timer = self.boost_timer
         self.control_queue = ControlQueue(self.receiver)
@@ -126,7 +128,7 @@ class Aero4Coordinator(DataUpdateCoordinator):
             raise RuntimeError('Coordinator already started')
         self._task = self.entry.async_create_background_task(
             self.hass, self._run(), f'{DOMAIN} receiver')
-        if self.entry.data.get('clock_sync', False):
+        if self.receiver.polling.enabled and self.entry.data.get('clock_sync', False):
             self._clock_task = self.entry.async_create_background_task(
                 self.hass, self._sync_clock_loop(), f'{DOMAIN} clock sync')
 

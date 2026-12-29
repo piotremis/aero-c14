@@ -29,10 +29,12 @@
           "local_polling": "Lokalne odpytywanie bez iNext",
           "extended_parameters": "Rozszerzone nastawy",
           "clock_sync": "Synchronizuj zegar Nano z Home Assistant",
-          "disable_gateway_detection": "Wyłącz wykrywanie innych bramek na magistrali"
+          "disable_gateway_detection": "Wyłącz wykrywanie innych bramek na magistrali",
+          "report_layout": "Układ raportu AERO"
         },
         "data_description": {
-          "disable_gateway_detection": "Domyślnie wykrywanie jest włączone. Zaznacz tylko przy fałszywych wykryciach. Po wyłączeniu odpowiadasz za to, aby podczas lokalnego odpytywania przez HA nie podłączać iNext ani innej bramki C14 do tej samej magistrali."
+          "disable_gateway_detection": "Domyślnie wykrywanie jest włączone. Zaznacz tylko przy fałszywych wykryciach. Po wyłączeniu odpowiadasz za to, aby podczas lokalnego odpytywania przez HA nie podłączać iNext ani innej bramki C14 do tej samej magistrali.",
+          "report_layout": "Wybierz model sterownika AERO. AERO 3 i AERO 3B przesyłają temperaturę nawiewu, wywiewu i wyrzutni w innym miejscu niż AERO 4. Tryb AERO 3 / AERO 3B działa wyłącznie pasywnie."
         }
       },
       "tcp": {
@@ -47,10 +49,12 @@
           "local_polling": "Lokalne odpytywanie bez iNext",
           "extended_parameters": "Rozszerzone nastawy",
           "clock_sync": "Synchronizuj zegar Nano z Home Assistant",
-          "disable_gateway_detection": "Wyłącz wykrywanie innych bramek na magistrali"
+          "disable_gateway_detection": "Wyłącz wykrywanie innych bramek na magistrali",
+          "report_layout": "Układ raportu AERO"
         },
         "data_description": {
-          "disable_gateway_detection": "Domyślnie wykrywanie jest włączone. Zaznacz tylko przy fałszywych wykryciach. Po wyłączeniu odpowiadasz za to, aby podczas lokalnego odpytywania przez HA nie podłączać iNext ani innej bramki C14 do tej samej magistrali."
+          "disable_gateway_detection": "Domyślnie wykrywanie jest włączone. Zaznacz tylko przy fałszywych wykryciach. Po wyłączeniu odpowiadasz za to, aby podczas lokalnego odpytywania przez HA nie podłączać iNext ani innej bramki C14 do tej samej magistrali.",
+          "report_layout": "Wybierz model sterownika AERO. AERO 3 i AERO 3B przesyłają temperaturę nawiewu, wywiewu i wyrzutni w innym miejscu niż AERO 4. Tryb AERO 3 / AERO 3B działa wyłącznie pasywnie."
         }
       }
     },
@@ -2073,6 +2077,14 @@
     },
     "invalid_parameter_value": {
       "message": "Użyj dozwolonej opcji albo wartości zgodnej z zakresem i krokiem nastawy."
+    }
+  },
+  "selector": {
+    "report_layout": {
+      "options": {
+        "aero4": "AERO 4 (domyślny)",
+        "aero3": "AERO 3 / AERO 3B"
+      }
     }
   }
 }

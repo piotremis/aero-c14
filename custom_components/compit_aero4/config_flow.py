@@ -3,10 +3,13 @@ from uuid import uuid4
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_NAME
+from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
 from .const import (
     DOMAIN, DEFAULT_NAME, CONF_TRANSPORT, CONF_SERIAL_PORT, CONF_TCP_PORT,
     CONF_BAUD, CONF_STOPBITS, CONF_STALE_AFTER, CONF_CONNECT_TIMEOUT, CONF_LOCAL_POLLING,
+    CONF_REPORT_LAYOUT,
 )
+from .c14.decode import REPORT_LAYOUT_AERO3, REPORT_LAYOUT_AERO4, REPORT_LAYOUTS
 from .settings import endpoint_key, transport_config
 
 
@@ -38,6 +41,9 @@ class Aero4ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_CONNECT_TIMEOUT, default=defaults.get(CONF_CONNECT_TIMEOUT, 10)): vol.All(vol.Coerce(float), vol.Range(min=1, max=120))})
         freshness = ({'default': defaults[CONF_STALE_AFTER]} if CONF_STALE_AFTER in defaults else {})
         fields[vol.Required(CONF_STALE_AFTER, **freshness)] = vol.All(vol.Coerce(float), vol.Range(min=1, max=86400))
+        fields[vol.Required(CONF_REPORT_LAYOUT, default=defaults.get(CONF_REPORT_LAYOUT, REPORT_LAYOUT_AERO4))] = SelectSelector(
+            SelectSelectorConfig(options=list(REPORT_LAYOUTS), translation_key=CONF_REPORT_LAYOUT,
+                                 mode=SelectSelectorMode.DROPDOWN))
         fields[vol.Optional(CONF_LOCAL_POLLING,default=defaults.get(CONF_LOCAL_POLLING,False))] = bool
         extra_default = {'default': defaults['extended_parameters']} if 'extended_parameters' in defaults else {}
         fields[vol.Optional('extended_parameters', **extra_default)] = bool
@@ -56,6 +62,11 @@ class Aero4ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 endpoint = CONF_SERIAL_PORT if kind == 'serial' else CONF_HOST
                 data[endpoint] = data[endpoint].strip()
                 data[CONF_TRANSPORT] = kind
+                if data[CONF_REPORT_LAYOUT] == REPORT_LAYOUT_AERO3:
+                    data[CONF_LOCAL_POLLING] = False
+                    data['clock_sync'] = False
+                else:
+                    data.pop(CONF_REPORT_LAYOUT)
                 transport_config(data)
                 target = self._entry()
                 for entry in self._async_current_entries():

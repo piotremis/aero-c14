@@ -5,6 +5,7 @@ import logging
 import time
 from collections.abc import Callable
 from .protocol import StreamParser
+from .decode import REPORT_LAYOUT_AERO4
 from .state import Aero4State
 from .polling import LocalPolling
 from .commands import CommandError
@@ -29,7 +30,7 @@ class Receiver:
                  on_update: Callable[[dict], None] | None = None,
                  retry_initial: float = 1, retry_max: float = 30,
                  factory=None, clock=time.monotonic_ns, local_polling=False, extended_parameters=False, gateway_detection=True,
-                 solicit_status=False, direct_boost=False, direct_ventilation=False, direct_user_controls=False):
+                 solicit_status=False, direct_boost=False, direct_ventilation=False, direct_user_controls=False, report_layout=REPORT_LAYOUT_AERO4):
         positive_seconds(stale_after, 'stale_after')
         positive_seconds(retry_initial, 'retry_initial')
         positive_seconds(retry_max, 'retry_max')
@@ -39,7 +40,7 @@ class Receiver:
         if not isinstance(config, (SerialConfig, TcpConfig)):
             raise TypeError('Expected SerialConfig or TcpConfig')
         self.config = config
-        self.state = Aero4State(stale_after_ns=int(stale_after * 1e9))
+        self.state = Aero4State(stale_after_ns=int(stale_after * 1e9), report_layout=report_layout)
         self._callback = on_update
         self._factory = factory if factory is not None else lambda: source_for(config)
         self._clock = clock
@@ -50,7 +51,7 @@ class Receiver:
         self._connection_opened_ns = None
         self._last_valid_frame_ns = None
         self._running = False
-        self.polling = LocalPolling(local_polling, gateway_detection=gateway_detection, extended_parameters=extended_parameters, solicit_status=solicit_status, direct_boost=direct_boost, direct_ventilation=direct_ventilation, direct_user_controls=direct_user_controls)
+        self.polling = LocalPolling(local_polling, gateway_detection=gateway_detection, extended_parameters=extended_parameters, solicit_status=solicit_status, direct_boost=direct_boost, direct_ventilation=direct_ventilation, direct_user_controls=direct_user_controls, report_layout=report_layout)
         self._pending_tx = None
         self._command_changed = asyncio.Event()
         self._sequence_task = None

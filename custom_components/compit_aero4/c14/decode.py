@@ -26,15 +26,36 @@ def _percent(value: int) -> int | None:
     return value if 0 <= value <= 100 else None
 
 
+REPORT_LAYOUT_AERO4 = "aero4"
+REPORT_LAYOUT_AERO3 = "aero3"
+REPORT_LAYOUTS = (REPORT_LAYOUT_AERO4, REPORT_LAYOUT_AERO3)
+
+
+def check_report_layout(layout: str) -> str:
+    """The E4/21/63 layout is chosen by the user; the decoder never guesses it."""
+    if layout not in REPORT_LAYOUTS:
+        raise ValueError(f"Unknown AERO report layout: {layout!r}")
+    return layout
+
+
+_DEVICE_MODELS = {REPORT_LAYOUT_AERO4: "AERO 4", REPORT_LAYOUT_AERO3: "AERO 3 / AERO 3B"}
+
+
+def device_model(layout: str) -> str:
+    """Device registry model shown in HA for the selected report layout."""
+    return _DEVICE_MODELS[check_report_layout(layout)]
+
+
 def _valid(frame: Frame) -> bool:
     return (frame.checksum_valid is True and frame.checksum_rule == "sum7"
             and frame.raw[29] == 0x23 and checksum_sum7(frame.raw) == frame.raw[2])
 
 
-def decode(frame: Frame, *, raw_only: bool = False) -> dict:
+def decode(frame: Frame, *, raw_only: bool = False,
+           report_layout: str = REPORT_LAYOUT_AERO4) -> dict:
     f = frame.raw
     valid = _valid(frame)
-    result = {"device": "AERO 4", "valid": valid, "frame_key": frame.key,
+    result = {"device": device_model(report_layout), "valid": valid, "frame_key": frame.key,
               "group_key": frame.group_key, "role": "unmapped", "values": {},
               "quality": {}, "known_masks": {},
               "unknown_offsets": list(range(4, 29)), "unknown_bits": {}}
@@ -80,10 +101,25 @@ def decode(frame: Frame, *, raw_only: bool = False) -> dict:
             (28,),
             mask=7, unknown_reason="unsupported_value")
         put("boost_requested", bool(f[27] & 0x20), (27,), mask=0x20)
+    elif frame.key == "E4/21/63" and report_layout == REPORT_LAYOUT_AERO3:
+        result["role"] = "aero_reported_state"
+        temp("outdoor_temperature", 10)
+        temp("supply_temperature", 14)
+        temp("exhaust_temperature", 16)
+        temp("extract_temperature", 18)
+        put("fan_a_percent", _percent(f[24]), (24,))
+        put("fan_b_percent", _percent(f[25]), (25,))
+        put("ventilation_reported_level", {0: "stopped", 1: "B1", 2: "B2", 3: "B3", 4: "boost"}.get(f[26]),
+            (26,), unknown_reason="unsupported_value")
+        put("boost_active", bool(f[27] & 8), (27,), mask=8)
+        put("bypass_reported_open", bool(f[28] & 0x20), (28,), mask=0x20)
     elif frame.key == "E4/21/63":
         result["role"] = "aero_reported_state"
         temp("outdoor_temperature", 10)
         temp("supply_temperature", 12)
+        for name, offset in (("exhaust_temperature", 16), ("extract_temperature", 17)):
+            encoded = f[offset]
+            put(name, encoded - 40 if encoded < 0x7E else None, (offset,))
         
         
         put("ventilation_reported_level", {0: "stopped", 1: "B1", 2: "B2", 3: "B3", 4: "boost"}.get(f[8] & 7),
@@ -110,7 +146,7 @@ def decode(frame: Frame, *, raw_only: bool = False) -> dict:
         put("filter_maintenance_due", reminder, (25,), mask=0x10)
         put("ventilation_mode_requested", {0: "stopped", 1: "B1", 2: "B2", 3: "B3", 5: "schedule"}.get(f[28]),
             (28,), unknown_reason="unsupported_value")
-    elif frame.key == "E5/21/63":
+    elif frame.key == "E5/21/63" and report_layout == REPORT_LAYOUT_AERO4:
         result["role"] = "aero_secondary_report"
         temp("exhaust_temperature", 16)
         temp("extract_temperature", 18)

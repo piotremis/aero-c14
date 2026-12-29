@@ -92,7 +92,7 @@ Kliknij obraz, aby zobaczyć pełny rozmiar.
 
 | Element | Wymaganie |
 | --- | --- |
-| Urządzenie | AERO 4 z panelem Nano Color 2 |
+| Urządzenie | AERO 4 z panelem Nano Color 2, AERO 3 / AERO 3B w trybie pasywnym |
 | Połączenie | Adapter USB/RS485 lub przezroczysty konwerter TCP/RS485 |
 | Magistrala | C14, 9600 bodów, 8N1 |
 | Home Assistant | 2026.10.4 lub nowszy, z obsługą integracji niestandardowych |
@@ -131,11 +131,14 @@ Wybierz **Ustawienia → Urządzenia i usługi → Dodaj integrację → AERO C1
 | Połączenie szeregowe | Port adaptera USB/RS485 |
 | Połączenie TCP | Adres i port konwertera TCP/RS485 |
 | Próg świeżości | Czas, po którym brak nowych danych oznacza niedostępny odczyt; dla TCP również próg ponownego połączenia |
+| Układ raportu AERO | AERO 4 (domyślny) lub AERO 3 / AERO 3B (tryb pasywny) |
 | Lokalne odpytywanie | Odczyt nastaw i obsługa sterowania przez integrację |
 | Rozszerzone nastawy | Dodatkowe parametry urządzenia i obsługa harmonogramu |
 | Synchronizacja zegara | Opcjonalne automatyczne ustawianie czasu Nano z HA |
 
-Domyślnie integracja pracuje jako odbiornik danych. Aby korzystać ze sterowania i edytora harmonogramu, włącz **Lokalne odpytywanie** i **Rozszerzone nastawy**.
+Domyślnie integracja pracuje jako odbiornik danych. W układzie **AERO 4** można włączyć **Lokalne odpytywanie** i **Rozszerzone nastawy**, aby korzystać ze sterowania i edytora harmonogramu.
+
+Dla **AERO 3 / AERO 3B** wybierz ten układ w kreatorze albo w opcji **Rekonfiguruj**. Integracja odbiera cztery temperatury, stan wentylatorów, bieg, wietrzenie i położenie bypassu. Ten układ działa wyłącznie pasywnie, z wyłączonym lokalnym odpytywaniem, zapisem i synchronizacją zegara.
 
 Przed włączeniem lokalnego odpytywania odłącz iNext lub inną bramkę sterującą tą samą magistralą. Nano pozostaje masterem. Z jednego portu adaptera może korzystać tylko jeden odbiornik.
 

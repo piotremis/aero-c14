@@ -8,5 +8,6 @@ CONF_STOPBITS = 'stopbits'
 CONF_STALE_AFTER = 'stale_after'
 CONF_CONNECT_TIMEOUT = 'connect_timeout'
 CONF_LOCAL_POLLING = 'local_polling'
+CONF_REPORT_LAYOUT = 'report_layout'
 
 DEFAULT_NAME = 'AERO 4'

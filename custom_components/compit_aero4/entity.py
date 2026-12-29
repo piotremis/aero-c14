@@ -2,6 +2,7 @@
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
+from .c14.decode import device_model
 from .c14.parameters import PARAMETERS
 
 
@@ -13,7 +14,7 @@ class Aero4Entity(CoordinatorEntity):
         self.entity_description = description
         self._attr_unique_id = f'{coordinator.entry.entry_id}_{description.key}'
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, coordinator.entry.entry_id)},
-            model='AERO 4', name=coordinator.entry.title)
+            model=device_model(coordinator.receiver.state.report_layout), name=coordinator.entry.title)
 
     @property
     def available(self):

@@ -1,6 +1,6 @@
 """Schedule C14 access windows, reads and control operations."""
 from dataclasses import dataclass
-from .decode import decode
+from .decode import REPORT_LAYOUT_AERO4, check_report_layout, decode
 from .protocol import AIR_QUALITY_FRAME_KEY, is_gateway_frame
 from .queries import build_read_query
 from .commands import BypassOperation, BoostOperation, VentilationOperation, CommandError, VENTILATION_VALUES
@@ -39,7 +39,8 @@ class LocalPolling:
     MAX_READS_PER_WINDOW = 18  
     MAX_PARAMETER_READS_PER_WINDOW = 17
 
-    def __init__(self, enabled=False, *, gateway_detection=True, extended_parameters=False, solicit_status=False, direct_boost=False, direct_ventilation=False, direct_user_controls=False):
+    def __init__(self, enabled=False, *, gateway_detection=True, extended_parameters=False, solicit_status=False, direct_boost=False, direct_ventilation=False, direct_user_controls=False, report_layout=REPORT_LAYOUT_AERO4):
+        self.report_layout = check_report_layout(report_layout)
         if type(enabled) is not bool:
             raise ValueError('Local polling must be boolean')
         if type(extended_parameters) is not bool:
@@ -71,7 +72,7 @@ class LocalPolling:
             if schedule_addresses.intersection(self.read_batches[i]))
         self.background_batches = tuple(i for i in self.unique_batch_indices
             if i not in self.card_batches + self.schedule_batches)
-        self.enabled = enabled
+        self.enabled = enabled and self.report_layout == REPORT_LAYOUT_AERO4
         self.blocked = self.fault = False
         self.failures = self.successes = self.consecutive_failures = 0
         self.successful_read_windows = 0
@@ -596,7 +597,7 @@ class LocalPolling:
                     return None
                 continue
             if self.command is not None:
-                self.command.observe(decode(frame)['values'], now)
+                self.command.observe(decode(frame, report_layout=self.report_layout)['values'], now)
             if key == AIR_QUALITY_FRAME_KEY:
                 
                 
@@ -692,7 +693,7 @@ class LocalPolling:
                     intent = self._prepare('aero_status', AERO_STATUS_POLL)
                 elif self.phase == 'refreshing_aero' and key == 'E4/21/63':
                     if (getattr(self.command, 'direct_forwarded', False)
-                            and not self._direct_report_matches(decode(frame)['values'])
+                            and not self._direct_report_matches(decode(frame, report_layout=self.report_layout)['values'])
                             and self._direct_polls < 3 and self.command.pending):
                         self.phase = 'direct_gap'
                         self._direct_due = now + 750_000_000
